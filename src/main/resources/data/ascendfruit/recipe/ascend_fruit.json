@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:chorus_fruit"
+  },
+  "output": {
+    "id": "ascendfruit:ascend_fruit"
+  },
+  "reagent": {
+    "item": "minecraft:wind_charge"
+  }
+}

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.component.Consumable;
@@ -52,7 +53,7 @@ public class AscendFruitItem extends Item {
                 user.stopRiding();
             }
             // "Borrowed" from the chorus fruit implementation
-            if (targetPos != null && user.randomTeleport(targetPos.x, targetPos.y, targetPos.z, false)) {
+            if (targetPos != null && user.randomTeleport(targetPos.x, targetPos.y, targetPos.z, false, BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO)) {
                 world.gameEvent(GameEvent.TELEPORT, userPos, GameEvent.Context.of(user));
                 SoundSource soundCategory;
                 SoundEvent soundEvent = CustomSounds.ASCEND_FRUIT_TELEPORT;
@@ -97,21 +98,8 @@ public class AscendFruitItem extends Item {
             }
 
 
-        } else {
-
-            // Searches above and around the entity for the target position to teleport to
-            Vec3 targetPos = findBestTarget(world, user);
-            if (targetPos == null || !user.randomTeleport(targetPos.x, targetPos.y, targetPos.z, false)) {
-                return stack;
-            } else {
-                FoodProperties foodComponent = stack.get(DataComponents.FOOD);
-//                return foodComponent != null ? user.eatFood(world, stack, foodComponent) : stack;
-                Consumable consumableComponent = (Consumable)stack.get(DataComponents.CONSUMABLE);
-                return consumableComponent != null ? consumableComponent.onConsume(world, user, stack) : stack;
-            }
         }
         // This shouldn't technically ever be called
-        FoodProperties foodComponent = stack.get(DataComponents.FOOD);
         Consumable consumableComponent = (Consumable)stack.get(DataComponents.CONSUMABLE);
         return consumableComponent != null ? consumableComponent.onConsume(world, user, stack) : stack;
     }
@@ -185,7 +173,7 @@ public class AscendFruitItem extends Item {
     private BlockPos findCeiling(Level world, BlockPos startPos) {
         for (int y = 1; y < maxCeilingDistance; y++) {
             BlockPos pos = startPos.above(y);
-            if (world.getBlockState(pos).blocksMotion() && !world.getBlockState(pos).is(AscendFruit.NOT_ASCENDABLE)) {
+            if (world.getBlockState(pos).is(BlockTags.BLOCKS_MOTION) && !world.getBlockState(pos).is(AscendFruit.NOT_ASCENDABLE)) {
                 return pos;
             }
         }
@@ -201,14 +189,12 @@ public class AscendFruitItem extends Item {
             if (world.getBlockState(tpos).is(AscendFruit.NOT_ASCENDABLE)) {
                 return null;
             }
-            if (!world.getBlockState(tpos).blocksMotion() && !world.containsAnyLiquid(user.getBoundingBox())) {
-                // FIXME: a fox could actually fit here so check more thoroughly (maybe using the entity's bounding box)
-                if (world.isEmptyBlock(tpos.above(1))) {
+            // Is passable and not liquid and has space for player's head -> found the spot!
+            // FIXME: a fox could actually fit here so check more thoroughly (maybe using the entity's bounding box)
+            if (!world.getBlockState(tpos).is(BlockTags.BLOCKS_MOTION) && world.getFluidState(tpos).isEmpty() && world.isEmptyBlock(tpos.above(1))) {
                     return tpos;
-                }
-                // Found air gap where player can't fit -> continue past it
-                continue;
             }
+            // Found air gap where player can't fit -> continue past it
         }
         return null;
     }

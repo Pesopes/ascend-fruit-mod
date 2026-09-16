@@ -21,8 +21,7 @@ repositories {
     }
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/ascendfruit.classtweaker")
+//loom {
 //    splitEnvironmentSourceSets()
 //
 //    mods {
@@ -31,7 +30,7 @@ loom {
 //            sourceSet sourceSets.client
 //        }
 //    }
-}
+//}
 
 dependencies {
     // To change the versions see the gradle.properties file
