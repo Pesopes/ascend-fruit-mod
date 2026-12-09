@@ -107,8 +107,8 @@ public class AscendFruitItem extends Item {
     // Returns blocks adjacent to the entity factoring in its bounding box
     private ArrayList<Vec3> getAdjacentPositions(LivingEntity user) {
         AABB boundingBox = user.getBoundingBox();
-        double closeX = Mth.clamp(roundCoord(user.getX()), boundingBox.minX, boundingBox.maxX - 0.001);
-        double closeZ = Mth.clamp(roundCoord(user.getZ()), boundingBox.minZ, boundingBox.maxZ - 0.001);
+        double closeX = Math.clamp(roundCoord(user.getX()), boundingBox.minX, boundingBox.maxX - 0.001);
+        double closeZ = Math.clamp(roundCoord(user.getZ()), boundingBox.minZ, boundingBox.maxZ - 0.001);
         ArrayList<Vec3> adjacentPositions = new ArrayList<>();
         adjacentPositions.add(new Vec3(user.getX(), user.getY(), user.getZ()));
         adjacentPositions.add(new Vec3(closeX, user.getY(), user.getZ()));
